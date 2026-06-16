@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WM 2026 Digital-Rallye – 1. Klasse</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#1a7a3c;--gl:#2db852;--gp:#e6f7ec;
+  --gold:#b8860b;--goldl:#daa520;--goldp:#fffaed;
+  --red:#b83232;--redp:#fdecea;
+  --blue:#1a4fa0;--bluep:#e8eef9;
+  --orange:#c45c0a;--orangep:#fff0e6;
+  --bg:#eef0ee;--white:#fff;--border:#ddd;--muted:#666;--dark:#1a1a1a;
+  --r:12px;--sh:0 2px 12px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--dark);font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:'Bebas Neue',sans-serif;letter-spacing:1px}
+.screen{display:none}.screen.active{display:block}
+.wrap{max-width:760px;margin:0 auto;padding:1.5rem 1rem 5rem}
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:1.5rem;margin-bottom:1.25rem}
+.btn{padding:11px 22px;border:none;border-radius:8px;font-size:.95rem;font-family:'Bebas Neue',sans-serif;letter-spacing:.8px;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn-g{background:var(--g);color:#fff}.btn-g:hover{background:var(--gl)}
+.btn-out{background:transparent;color:var(--g);border:1.5px solid var(--g)}.btn-out:hover{background:var(--gp)}
+.btn-sm{padding:8px 16px;font-size:.85rem}
+.btn-skip{background:none;border:1px solid #ccc;color:#999;font-size:.78rem;padding:6px 14px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;border-radius:6px;transition:all .15s}
+.btn-skip:hover{color:var(--red);border-color:var(--red)}
+input[type=text]{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:1rem;font-family:'Nunito',sans-serif;outline:none;transition:border-color .2s;background:#fff}
+input[type=text]:focus{border-color:var(--gl)}
+input.ok{border-color:var(--gl);background:var(--gp)}
+input.err{border-color:var(--red);background:var(--redp)}
+.hdr{background:var(--g);color:#fff;text-align:center;padding:1.75rem 1rem}
+.hdr h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1}
+.hdr p{opacity:.8;font-size:.9rem;margin-top:4px}
+.topbar{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:1rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.prog-info{flex:1;min-width:160px}
+.prog-lbl{font-size:.75rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.prog-bar{background:#e4e4e4;border-radius:99px;height:8px;overflow:hidden}
+.prog-fill{height:100%;background:var(--g);border-radius:99px;transition:width .4s}
+.score-box{text-align:center}
+.score-box .sn{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--g);line-height:1}
+.score-box .sl{font-size:.68rem;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lw-bar{background:var(--goldp);border:2px solid var(--goldl);border-radius:var(--r);padding:.875rem 1.4rem;margin-bottom:1.25rem}
+.lw-title{font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);font-weight:800;margin-bottom:8px}
+.lboxes{display:flex;flex-wrap:wrap;gap:5px}
+.lb{width:38px;height:46px;border:2px solid var(--goldl);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;position:relative}
+.lb .lc{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:var(--g);line-height:1}
+.lb .li{font-size:.52rem;color:var(--muted);position:absolute;bottom:2px;right:3px}
+.lb.empty .lc{color:transparent}
+.lb.lit{background:var(--gp);border-color:var(--g)}
+.nav-box{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:1rem 1.4rem;margin-bottom:1.25rem}
+.nav-title{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800;margin-bottom:8px}
+.nav-dots{display:flex;flex-wrap:wrap;gap:5px}
+.ndot{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;border:2px solid var(--border);color:var(--muted);background:#f0f0f0;cursor:pointer;transition:all .2s;position:relative}
+.ndot:hover{border-color:var(--gl);color:var(--g)}
+.ndot.done{background:var(--gp);border-color:var(--gl);color:var(--g)}
+.ndot.done::after{content:'✓';position:absolute;top:-5px;right:-5px;background:var(--gl);color:#fff;width:14px;height:14px;border-radius:50%;font-size:.55rem;display:flex;align-items:center;justify-content:center}
+.ndot.cur{background:var(--g);border-color:var(--g);color:#fff}
+.sc{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:1.25rem}
+.sc-head{padding:1rem 1.5rem;border-bottom:1px solid #eee;background:var(--bg);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.sc-meta{flex:1;min-width:120px}
+.sc-num{font-size:.72rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.sc-title{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;line-height:1.1}
+.lw-badge{background:var(--goldp);border:1px solid var(--goldl);border-radius:6px;padding:4px 10px;font-size:.78rem;color:var(--gold);font-weight:800;white-space:nowrap}
+.lw-badge strong{font-size:1rem;color:var(--g)}
+.step-prog{display:flex;gap:5px;padding:.6rem 1.5rem .2rem}
+.sp{flex:1;height:4px;border-radius:99px;background:#e4e4e4;transition:background .3s}
+.sp.done{background:var(--g)}.sp.cur{background:var(--goldl)}
+.sb{padding:.4rem 1.5rem 1.5rem}
+.step-num{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 10px;border-radius:99px;margin-bottom:8px;background:#eee;color:#555;text-transform:uppercase;letter-spacing:.4px}
+.step-q{font-size:1.05rem;font-weight:700;line-height:1.65;margin-bottom:1rem;white-space:pre-wrap}
+.search-box{background:var(--bluep);border:1.5px solid var(--blue);border-radius:8px;padding:.875rem 1.1rem;margin-bottom:1rem}
+.search-box .sb-title{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:5px}
+.search-box p{font-size:.88rem;color:var(--dark);font-weight:600}
+.search-box .sb-hint{font-size:.78rem;color:var(--blue);margin-top:5px;font-style:italic}
+.task-box{border:2px dashed var(--gl);border-radius:8px;padding:.875rem 1.1rem;margin-bottom:1rem;background:var(--gp)}
+.task-title{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--g);margin-bottom:6px}
+.task-box ol{padding-left:1.2rem;font-size:.9rem;line-height:1.9}
+.task-note{font-size:.78rem;color:var(--g);font-weight:700;margin-top:8px;padding-top:7px;border-top:1px solid #b2dfc0}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+@media(max-width:460px){.mc-grid{grid-template-columns:1fr}}
+.mc-opt{padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:.9rem;font-family:'Nunito',sans-serif;text-align:left;transition:all .15s;color:var(--dark);font-weight:600;line-height:1.4}
+.mc-opt:hover:not(:disabled){border-color:var(--gl);background:var(--gp)}
+.mc-opt.mc-ok{border-color:var(--gl);background:var(--gp);color:var(--g);font-weight:800}
+.mc-opt.mc-err{border-color:var(--red);background:var(--redp);color:var(--red)}
+.mc-opt:disabled{cursor:default}
+.cb-list{display:flex;flex-direction:column;gap:7px;margin-bottom:1rem}
+.cb-row{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:600;transition:all .15s;background:#fff}
+.cb-row:hover{background:var(--gp);border-color:var(--gl)}
+.cb-row input{width:18px;height:18px;flex-shrink:0;margin-top:2px;accent-color:var(--g);cursor:pointer}
+.cb-row.cb-ok{background:var(--gp);border-color:var(--gl)}
+.cb-row.cb-err{background:var(--redp);border-color:var(--red)}
+.upload-warn{background:#fff3cd;border-radius:7px;padding:8px 12px;font-size:.82rem;color:#856404;font-weight:700;margin-bottom:10px}
+.upload-area{border:2px dashed var(--border);border-radius:8px;padding:1.4rem 1rem;text-align:center;transition:all .2s;background:#fafafa;margin-bottom:.75rem;position:relative;cursor:pointer}
+.upload-area:hover{border-color:var(--gl);background:var(--gp)}
+.upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-area .ua-icon{font-size:2rem;margin-bottom:5px}
+.upload-area .ua-text{font-size:.9rem;color:var(--muted);font-weight:600}
+.upload-area .ua-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.confirm-wrap{display:none;margin:8px 0}
+.confirm-wrap.show{display:block}
+.confirm-preview{background:#f0f0f0;border-radius:8px;padding:10px;margin-bottom:10px;text-align:center;font-weight:700}
+.fb{padding:10px 14px;border-radius:8px;font-size:.9rem;font-weight:700;margin-top:8px;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--gp);color:var(--g)}
+.fb.err{background:var(--redp);color:var(--red)}
+.hint-box{background:var(--bluep);border-left:3px solid var(--blue);padding:9px 13px;font-size:.85rem;color:var(--blue);font-weight:600;margin-bottom:.75rem;display:none;border-radius:0 8px 8px 0}
+.hint-box.show{display:block}
+.step-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.complete-card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:2rem;text-align:center;margin-bottom:1.25rem}
+.win-card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);padding:2.5rem 2rem;text-align:center;margin-bottom:1.5rem}
+.win-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1.5rem 0}
+.wstat{background:var(--bg);border-radius:8px;padding:.9rem .5rem}
+.wstat .wsn{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--g)}
+.wstat .wsl{font-size:.68rem;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sol-box{background:var(--g);color:#fff;border-radius:var(--r);padding:1.5rem;margin:1.25rem 0}
+.sol-box p{font-size:.85rem;opacity:.8;margin-bottom:5px}
+.sol-box .sw{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:5px}
+@media(max-width:500px){.sc-head{padding:.875rem 1.1rem}.sb{padding:.3rem 1.1rem 1.25rem}.step-prog{padding:.5rem 1.1rem .2rem}.win-stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div style="font-size:2.8rem;margin-bottom:4px">⚽</div>
+  <h1>WM 2026 Digital-Rallye</h1>
+  <p>1. Klasse Mittelschule · Digitale Grundbildung</p>
+</header>
+
+<div id="s-intro" class="screen active">
+<div class="wrap">
+  <div class="card">
+    <h2 style="font-size:1.9rem;color:var(--g);margin-bottom:.5rem">⚽ Willkommen!</h2>
+    <p style="color:var(--muted);margin-bottom:.75rem;font-size:.92rem">
+      Du bist heute digitale Assistentin / digitaler Assistent beim WM-Komitee!
+      Löse alle <strong>15 Stationen</strong> – jede mit genau <strong>3 Aufgaben</strong>.
+      Manche Aufgaben erledigst du direkt hier, andere brauchst du <strong>Google oder den Laptop</strong>.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin:.75rem 0">
+      <span style="background:#fff3cd;color:#856404;font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:99px">⚽ WM-Wissen</span>
+      <span style="background:var(--bluep);color:var(--blue);font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:99px">🌐 Im Internet nachschauen</span>
+      <span style="background:var(--orangep);color:var(--orange);font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:99px">📝 Word &amp; PowerPoint</span>
+      <span style="background:var(--redp);color:var(--red);font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:99px">🔒 Sicherheit</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin:1rem 0">
+      <div style="display:flex;gap:10px;align-items:flex-start;font-size:.9rem"><span style="background:var(--g);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;flex-shrink:0;margin-top:2px">1</span><span>Jede Station hat genau <strong>3 Aufgaben</strong> – alle müssen erledigt werden.</span></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;font-size:.9rem"><span style="background:var(--g);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;flex-shrink:0;margin-top:2px">2</span><span>Du kannst <strong>frei zwischen Stationen wechseln</strong> – klicke auf die Nummern oben.</span></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;font-size:.9rem"><span style="background:var(--g);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;flex-shrink:0;margin-top:2px">3</span><span>Jede fertige Station gibt dir einen <strong>goldenen Buchstaben</strong> – schreib ihn auf!</span></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;font-size:.9rem"><span style="background:var(--g);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem;flex-shrink:0;margin-top:2px">4</span><span>Wer zuerst das <strong>Lösungswort</strong> zur Lehrperson bringt, <strong>gewinnt den Hauptpreis</strong>! 🏆</span></div>
+    </div>
+    <div style="background:var(--gp);border-radius:8px;padding:10px 14px;font-size:.85rem;color:var(--g);font-weight:600;margin-bottom:1.25rem">
+      ⏱️ Du hast ca. <strong>1,5 Stunden</strong> Zeit. Bei schwierigen Aufgaben gibt es immer einen Tipp!
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <input type="text" id="pname" placeholder="Dein Vorname …" style="max-width:220px" maxlength="25" autocomplete="off" onkeydown="if(event.key==='Enter')startGame()"/>
+      <button class="btn btn-g" onclick="startGame()">Los geht's! ⚽</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="s-game" class="screen">
+<div class="wrap">
+  <div class="topbar">
+    <div class="prog-info">
+      <div class="prog-lbl" id="plbl">Station 1 von 15</div>
+      <div class="prog-bar"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:3px" id="done-lbl">0 von 15 erledigt</div>
+    </div>
+    <div class="score-box"><div class="sn" id="scorenum">0</div><div class="sl">Punkte</div></div>
+  </div>
+  <div class="lw-bar">
+    <div class="lw-title">🔑 Lösungswort – jeden Buchstaben aufschreiben!</div>
+    <div class="lboxes" id="lboxes"></div>
+  </div>
+  <div class="nav-box">
+    <div class="nav-title">Alle Stationen – klicke zum Wechseln</div>
+    <div class="nav-dots" id="nav-dots"></div>
+  </div>
+  <div id="station-area"></div>
+</div>
+</div>
+
+<div id="s-win" class="screen">
+<div class="wrap">
+  <div class="win-card">
+    <div style="font-size:4rem">🏆</div>
+    <h2 style="font-size:3rem;color:var(--g)">GESCHAFFT!</h2>
+    <div style="font-size:1rem;color:var(--muted);margin:.4rem 0 1.25rem" id="wname">Super!</div>
+    <div class="sol-box"><p>Das Lösungswort lautet:</p><div class="sw" id="solword">TORWART</div></div>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:1.5rem">Zeig dieses Wort sofort deiner Lehrperson! 🎉</p>
+    <div class="win-stats">
+      <div class="wstat"><div class="wsn" id="wst">0</div><div class="wsl">Stationen</div></div>
+      <div class="wstat"><div class="wsn" id="wsp">0</div><div class="wsl">Punkte</div></div>
+      <div class="wstat"><div class="wsn" id="wsh">0</div><div class="wsl">Tipps</div></div>
+    </div>
+    <button class="btn btn-out" onclick="restartGame()">Nochmal spielen</button>
+  </div>
+</div>
+</div>
+
+<script>
+const SOLUTION = "TORWART";
+const LETTER_ST = [0,2,4,6,8,10,12]; // 0-based station indices
+
+const STATIONS = [
+
+// ── 1 ── WM 2026 Grundwissen (T)
+{ title:"WM 2026 – Das Wichtigste", icon:"🌍", cat:"wm", letter:"T", steps:[
+  { type:"mc",
+    q:"Die WM 2026 hat drei Gastgeberländer – das gab es noch nie! Welche sind es?",
+    opts:["USA, Kanada, Mexiko","Spanien, Portugal, Marokko","Brasilien, Argentinien, Uruguay","Deutschland, Frankreich, England"],
+    correct:0, pts:15,
+    hint:"Alle drei Länder liegen in Nordamerika und grenzen aneinander." },
+  { type:"text",
+    q:"🌐 Recherchiere: Wie viele Teams nehmen an der WM 2026 teil?\nDas ist eine neue Rekordzahl – früher waren es 32.\n(Suche: 'WM 2026 Anzahl Teams')",
+    accept:["48"], exactMatch:true, pts:15,
+    search:"WM 2026 Anzahl Teams",
+    hint:"Es ist eine durch 8 teilbare Zahl zwischen 40 und 60." },
+  { type:"text",
+    q:"🌐 Recherchiere: In welcher Stadt findet das WM-Finale 2026 statt?\nDas Stadion liegt direkt bei einer der bekanntesten Städte der Welt.\n(Suche: 'WM 2026 Finale Stadion')",
+    accept:["new york","new jersey","metlife","east rutherford"],
+    pts:20,
+    search:"WM 2026 Finale Stadion Stadt",
+    hint:"Das Stadion heißt MetLife Stadium und liegt nahe einer weltberühmten US-Stadt." },
+]},
+
+// ── 2 ── Fußball-Regeln (O)
+{ title:"Fußball-Regelkunde", icon:"⚽", cat:"wm", letter:"O", steps:[
+  { type:"text",
+    q:"Wie viele Spieler hat eine Fußballmannschaft gleichzeitig auf dem Spielfeld?\n(Zahl eintippen)",
+    accept:["11"], exactMatch:true, pts:10,
+    hint:"Denk an: 1 Torwart + 10 Feldspieler." },
+  { type:"cb",
+    q:"Welche Aussagen über Fußball-Regeln sind RICHTIG?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:"Ein Spiel hat 2 Halbzeiten à 45 Minuten", ok:true},
+      {t:"Der Torwart darf überall am Feld die Hände benutzen", ok:false},
+      {t:"Bei einer Roten Karte muss der Spieler das Feld verlassen", ok:true},
+      {t:"Ein Elfmeter wird von 11 Metern Entfernung geschossen", ok:true},
+      {t:"Bei Abseits bekommt das angreifende Team einen Freistoß", ok:false},
+    ], pts:15,
+    hint:"Lies jede Aussage einzeln – welche klingen übertrieben oder falsch?" },
+  { type:"text",
+    q:"🌐 Recherchiere: Was ist der Unterschied zwischen einer Gelben und einer Roten Karte?\nWann wird jemand mit Gelb-Rot des Feldes verwiesen?\n(Suche: 'Gelbe Karte Rote Karte Fußball Unterschied')\n\nSchreibe: Nach wie vielen Gelben Karten bekommt man Gelb-Rot?",
+    accept:["zwei","2","zweiten","zweite","2 gelbe","zweimal","2 mal","zweite gelbe","2. gelbe","nach zwei"],
+    freetext:true,
+    pts:20,
+    search:"Gelbe Karte Rote Karte Unterschied Fußball",
+    hint:"Schau dir die Bedeutung der einzelnen Karten-Farben an – was passiert wenn man zwei davon bekommt?" },
+]},
+
+// ── 3 ── Dateien & Ordner (R)
+{ title:"Dateien & Ordner", icon:"📁", cat:"dgb", letter:"R", steps:[
+  { type:"mc",
+    q:"Welcher Dateiname ist für einen WM-Spielplan korrekt und professionell?",
+    opts:["wm spielplan FINAL neu2.docx","WM_Spielplan_2026.docx","Datei1.docx","SPIELPLAN!!!.docx"],
+    correct:1, pts:10,
+    hint:"Gute Dateinamen haben keine Leerzeichen und beschreiben genau was drin ist." },
+  { type:"cb",
+    q:"Welche Regeln gelten für professionelle Dateinamen?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:"Keine Leerzeichen – lieber _ oder - verwenden", ok:true},
+      {t:"'FINAL_final_NEU_v3' ist professionell", ok:false},
+      {t:"Der Name beschreibt was in der Datei ist", ok:true},
+      {t:"Sonderzeichen wie ? * / : darf man verwenden", ok:false},
+      {t:"Ein Datum im Namen ist oft sinnvoll (z.B. 2026-07-15)", ok:true},
+    ], pts:15,
+    hint:"Stell dir vor du suchst diese Datei in einem Jahr – welcher Name hilft dir?" },
+  { type:"text",
+    q:"🌐 Recherchiere: Was ist der Unterschied zwischen .docx und .pdf?\nWann verwendet man welches Format?\n(Suche: 'Unterschied docx pdf wann verwenden')\n\nAntworte: Welches Format kann man NICHT so einfach bearbeiten?",
+    accept:["pdf","pdf-datei","pdf datei","portable","das pdf"],
+    freetext:true,
+    pts:20,
+    search:"Unterschied docx pdf wann verwenden",
+    hint:"Stell dir vor du bekommst eine Datei und sollst sie nicht verändern dürfen – welches Format wäre sicherer?" },
+]},
+
+// ── 4 ── WM-Stars (W)
+{ title:"WM-Stars & Rekorde", icon:"⭐", cat:"wm", letter:"W", steps:[
+  { type:"text",
+    q:"🌐 Recherchiere: Wer hält den Rekord für die meisten Tore bei Weltmeisterschaften?\nWie viele Tore hat er erzielt?\n(Suche: 'WM Rekord meiste Tore aller Zeiten Spieler')\n\nTrage den NACHNAMEN des Spielers ein:",
+    accept:["klose"],
+    exactMatch:true, pts:15,
+    search:"WM Rekord meiste Tore Spieler aller Zeiten",
+    hint:"Es ist ein ehemaliger deutscher Mittelstürmer – kein aktueller Spieler." },
+  { type:"text",
+    q:"🌐 Recherchiere: Lionel Messi gilt für viele als bester Spieler aller Zeiten.\nFür welchen Klub spielt er aktuell (Stand 2024/25)?\n(Suche: 'Lionel Messi aktueller Verein 2024')",
+    accept:["inter miami","miami","inter miami cf"],
+    pts:15,
+    search:"Lionel Messi aktueller Verein 2024 2025",
+    hint:"Messi spielt nicht mehr in Europa – schau in die USA!" },
+  { type:"mc",
+    q:"Wer hat die WM 2022 in Katar als Kapitän gewonnen?",
+    opts:["Kylian Mbappé (Frankreich)","Lionel Messi (Argentinien)","Neymar (Brasilien)","Harry Kane (England)"],
+    correct:1, pts:10,
+    hint:"Er ist Argentinier und gewann damit nach langer Karriere endlich den WM-Titel." },
+]},
+
+// ── 5 ── Sicheres Internet (A)
+{ title:"Sicher im Internet", icon:"🔒", cat:"dgb", letter:"A", steps:[
+  { type:"mc",
+    q:"Du bekommst eine E-Mail: 'Du hast 2 WM-Freikarten gewonnen!\nKlicke hier und gib Name, Adresse und Kreditkartennummer ein.'\n\nWas machst du?",
+    opts:["Sofort klicken – Gratis-Tickets!","Niemals klicken – das ist Phishing!","Nur Adresse eingeben, das geht schon","Den Link öffnen und nachschauen"],
+    correct:1, pts:15,
+    hint:"Hast du an einem Gewinnspiel teilgenommen? Wenn nein – warum solltest du gewonnen haben?" },
+  { type:"cb",
+    q:"Was ist beim Umgang mit Passwörtern RICHTIG?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:"Verschiedene Passwörter für verschiedene Webseiten verwenden", ok:true},
+      {t:"Passwort einem Freund sagen, er ist ja vertrauenswürdig", ok:false},
+      {t:"Mindestens 12 Zeichen, Zahlen und Sonderzeichen verwenden", ok:true},
+      {t:"Passwort auf einem Zettel neben dem Computer kleben", ok:false},
+      {t:"Passwort niemals auf fremden Computern eingeben", ok:true},
+    ], pts:15,
+    hint:"Überlege: Was würdest du mit deiner PIN-Nummer machen? Genauso mit Passwörtern." },
+  { type:"text",
+    q:"🌐 Recherchiere: Was bedeutet 'Phishing'?\nWoher kommt der Begriff und was wollen Angreifer damit erreichen?\n(Suche: 'Phishing Erklärung was bedeutet')\n\nSchreibe in eigenen Worten was Phishing ist (mind. 1 Schlüsselwort):",
+    accept:["daten","passwort","stehlen","betrüger","betrug","kreditkarte","fake","gefälscht","abfischen","täuschung","täuschen","login","zugangsdaten","account","konto","identität","mail","email","e-mail","bank"],
+    freetext:true, pts:20,
+    search:"Phishing Erklärung einfach",
+    hint:"Überlege: Was wollen Betrüger im Internet von dir? Was versuchen sie zu bekommen?" },
+]},
+
+// ── 6 ── WM-Geschichte (R)
+{ title:"WM-Geschichte", icon:"📜", cat:"wm", letter:"R", steps:[
+  { type:"text",
+    q:"🌐 Recherchiere: In welchem Jahr fand die allererste Fußball-Weltmeisterschaft statt?\nIn welchem Land wurde sie ausgetragen?\n(Suche: 'erste Fußball Weltmeisterschaft wann wo')\n\nGib das Jahr ein:",
+    accept:["1930"], exactMatch:true, pts:15,
+    search:"erste Fußball Weltmeisterschaft Jahr Land",
+    hint:"Es war vor dem Zweiten Weltkrieg – irgendwann zwischen 1920 und 1940." },
+  { type:"text",
+    q:"🌐 Recherchiere: Wie viele WM-Titel hat Deutschland gewonnen und in welchem Jahr zuletzt?\n(Suche: 'Deutschland WM Titel wie viele')\n\nGib das Jahr des letzten Titels ein:",
+    accept:["2014"], exactMatch:true, pts:15,
+    search:"Deutschland WM Titel wie viele letzter",
+    hint:"Deutschland hat 4 Titel – der letzte war bei der WM in Südamerika." },
+  { type:"text",
+    q:"🌐 Recherchiere: Österreich war früher eine starke Fußball-Nation.\nWas war das beste WM-Ergebnis Österreichs und in welchem Jahr?\n(Suche: 'Österreich Fußball WM bestes Ergebnis')\n\nWelchen Platz hat Österreich erreicht? (Zahl eintippen)",
+    accept:["3","drei","dritter","dritte","3."],
+    freetext:true, pts:20,
+    search:"Österreich WM bestes Ergebnis Platz",
+    hint:"Es war in den 1950er Jahren – Österreich war damals sehr gut!" },
+]},
+
+// ── 7 ── Word-Steckbrief (W)
+{ title:"Word-Dokument erstellen", icon:"📝", cat:"dgb", letter:"W", steps:[
+  { type:"mc",
+    q:"Du willst in Word eine Überschrift größer und fetter machen.\nIn welcher Reihenfolge gehst du vor?",
+    opts:["Text markieren → Schriftgröße erhöhen → fett-Button (B) klicken","Erst speichern, dann formatieren","Neues Dokument öffnen → Schriftart ändern → tippen","Schriftgröße ändern ohne zu markieren"],
+    correct:0, pts:10,
+    hint:"In Word muss man Text immer erst markieren, bevor man ihn formatieren kann." },
+  { type:"cb",
+    q:"Welche Regeln gelten für ein professionelles Word-Dokument?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:"Überschrift größer und fett formatieren", ok:true},
+      {t:"Verschiedene bunte Schriftarten auf einer Seite verwenden", ok:false},
+      {t:"Datei regelmäßig speichern (Strg + S)", ok:true},
+      {t:"Sinnvollen Dateinamen beim Speichern wählen", ok:true},
+      {t:"So viele verschiedene Schriftgrößen wie möglich verwenden", ok:false},
+    ], pts:15,
+    hint:"Professionell bedeutet: übersichtlich, einheitlich, klar strukturiert." },
+  { type:"upload",
+    q:"Erstelle jetzt einen WM-Steckbrief in Word!",
+    task:{ title:"Aufgabe in Microsoft Word",
+      steps:[
+        "Öffne <strong>Microsoft Word</strong>",
+        "Schreibe die Überschrift: <strong>WM 2026 – Mein Steckbrief</strong>",
+        "Formatiere sie: markieren → Schriftgröße <strong>18</strong> → fett (<strong>B</strong>)",
+        "Schreibe darunter diese 4 Punkte (mit den richtigen Antworten aus dem Rätsel!):",
+        "• Gastgeberländer: ...",
+        "• Anzahl Teams: ...",
+        "• Finale in: ...",
+        "• Mein Tipp für den Weltmeister: <strong>(dein Favorit!)</strong>",
+        "Speichere als <strong>WM_Steckbrief_DeinVorname.docx</strong>",
+        "Lade die Datei hier hoch",
+      ],
+      note:"Dateiname muss deinen Vornamen enthalten!" },
+    accept:["docx"], pts:25,
+    hint:"Datei → Speichern unter → Name eingeben → Dateityp .docx → Speichern." },
+]},
+
+// ── 8 ── Fake News (A)
+{ title:"Fake News erkennen", icon:"🕵️", cat:"dgb", letter:"A", steps:[
+  { type:"cb",
+    q:"Welche Merkmale sind typisch für Fake News?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:"Reißerischer Titel mit GROSSBUCHSTABEN und !!!!", ok:true},
+      {t:"Unbekannte Webseite mit seltsamer URL (z.B. super-news.xyz)", ok:true},
+      {t:"'Teile das sofort!!' oder 'Das wird versteckt!'", ok:true},
+      {t:"Kein Datum und kein Autor angegeben", ok:true},
+      {t:"Artikel steht auch auf orf.at und bbc.com", ok:false},
+    ], pts:15,
+    hint:"4 von 5 Punkten sind Warnsignale. Welcher Punkt macht eine Quelle seriöser?" },
+  { type:"text",
+    q:"🌐 Faktencheck: Du siehst auf Instagram:\n'WM 2026 ABGESAGT!! FIFA PLEITE!! SOFORT TEILEN!!'\n\nSuche bei Google: 'WM 2026 abgesagt'\nVergleiche: Was berichten seriöse Seiten?\n\nNenne den Namen einer seriösen Quelle, die zeigt dass die WM stattfindet:",
+    accept:["orf","fifa","bbc","sport","kicker","eurosport","spiegel","standard","kurier","krone","sky","dpa"],
+    freetext:true, pts:20,
+    search:"WM 2026 abgesagt",
+    hint:"Seriöse Quellen sind bekannte Nachrichtenseiten wie orf.at, bbc.com oder fifa.com." },
+  { type:"text",
+    q:"🌐 Recherchiere: Was sollte man tun BEVOR man eine Nachricht auf Social Media weiterteilt?\nNenne einen wichtigen Schritt:\n(Suche: 'Fake News erkennen Tipps')",
+    accept:["prüfen","quelle","überprüfen","recherchieren","nachschauen","faktencheck","verifizieren","bestätigen"],
+    freetext:true, pts:20,
+    search:"Fake News erkennen Tipps was tun",
+    hint:"Ein Wort reicht – was muss man mit der Information machen bevor man sie teilt?" },
+]},
+
+// ── 9 ── WM Österreich (R)
+{ title:"Österreich & der Fußball", icon:"🇦🇹", cat:"wm", letter:"R", steps:[
+  { type:"text",
+    q:"🌐 Recherchiere: In welchem Jahr hat Österreich zuletzt an einer Fußball-WM teilgenommen?\n(Suche: 'Österreich WM Teilnahme letzte wann')\n\nGib das Jahr ein:",
+    accept:["1998"], exactMatch:true, pts:15,
+    search:"Österreich WM letzte Teilnahme Jahr",
+    hint:"Es war Ende der 1990er Jahre – die WM fand in Frankreich statt." },
+  { type:"text",
+    q:"🌐 Recherchiere: David Alaba ist Österreichs bekanntester Fußballer.\nFür welchen Verein spielt er aktuell?\n(Suche: 'David Alaba Verein 2024')",
+    accept:["real madrid","real","madrid"],
+    pts:20,
+    search:"David Alaba Verein aktuell 2024",
+    hint:"Es ist einer der berühmtesten Fußballklubs der Welt – in Spanien!" },
+  { type:"mc",
+    q:"Wie heißt das österreichische Nationalstadion in Wien?",
+    opts:["Ernst-Happel-Stadion","Allianz Arena","Wembley-Stadion","Red Bull Arena"],
+    correct:0, pts:10,
+    hint:"Es ist nach einem berühmten österreichischen Fußballtrainer benannt." },
+]},
+
+// ── 10 ── Passwörter (T)
+{ title:"Sichere Passwörter", icon:"🔑", cat:"dgb", letter:"T", steps:[
+  { type:"mc",
+    q:"Welches Passwort ist am sichersten für den WM-Server?",
+    opts:["passwort123","WM2026","Mia_Spielt_Fussball#77!","12345678"],
+    correct:2, pts:10,
+    hint:"Das sicherste Passwort ist lang und hat Groß/Kleinbuchstaben, Zahlen UND Sonderzeichen." },
+  { type:"text",
+    q:"🌐 Teste ein Passwort: Gehe zu security.org/how-secure-is-my-password\nGib dort das Passwort <strong>WM_Finale_2026!!</strong> ein.\n\nWie lange würde es laut der Seite dauern, dieses Passwort zu knacken?\nSchreibe: 'kurz' (Minuten/Stunden) oder 'lang' (Jahre/Jahrhunderte)?",
+    accept:["lang","million","billion","jahrhundert","jahre","century","trillion","ewig","sehr lang"],
+    freetext:true, pts:15,
+    search:"security.org how secure is my password",
+    hint:"Gib das Beispiel-Passwort ein – NIE dein echtes! Dann lies das Ergebnis auf der Seite." },
+  { type:"text",
+    q:"🌐 Recherchiere: Was ist ein Passwort-Manager und wozu ist er nützlich?\n(Suche: 'Passwort Manager was ist das wozu')\n\nSchreibe in eigenen Worten wozu man ihn verwendet (mind. 1 Schlüsselwort):",
+    accept:["passwörter","speichern","verwalten","merken","sicher","verschlüsselt","verschlüsseln"],
+    freetext:true, pts:20,
+    search:"Passwort Manager was ist das einfach erklärt",
+    hint:"Ein Passwort-Manager ist wie ein sicherer Tresor – aber für was genau?" },
+]},
+
+// ── 11 ── PowerPoint (W)
+{ title:"PowerPoint-Präsentation", icon:"🖥️", cat:"dgb", letter:"W", steps:[
+  { type:"cb",
+    q:"Welche Regeln gelten für eine gute PowerPoint-Präsentation?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:"Maximal 5–6 Stichpunkte pro Folie", ok:true},
+      {t:"So viel Text wie möglich auf jede Folie schreiben", ok:false},
+      {t:"Klare Überschrift auf jeder Folie", ok:true},
+      {t:"Jede Folie in einer anderen Schriftart gestalten", ok:false},
+      {t:"Bilder und Grafiken helfen beim Verstehen", ok:true},
+    ], pts:15,
+    hint:"Weniger ist mehr – Zuhörer sollen dir zuhören, nicht den Text von der Folie ablesen." },
+  { type:"text",
+    q:"🌐 Recherchiere: Was ist der Unterschied zwischen .pptx und .pdf bei einer Präsentation?\nWann würde man eine Präsentation als PDF speichern?\n(Suche: 'Präsentation als PDF speichern warum')\n\nSchreibe: Was kann man in einer PDF-Präsentation NICHT mehr tun?",
+    accept:["bearbeiten","ändern","editieren","verändern","animationen","animieren","klicken","interaktiv","interaktion","folien wechseln","weiterklicken","präsentationsmodus","vollbild"],
+    freetext:true, pts:20,
+    search:"Präsentation als PDF speichern Unterschied pptx",
+    hint:"Denk nach: Wenn du eine Datei jemandem schickst und sie soll genau gleich aussehen wie bei dir – welches Format schützt das?" },
+  { type:"upload",
+    q:"Erstelle jetzt eine WM-Präsentation in PowerPoint!",
+    task:{ title:"Aufgabe in PowerPoint",
+      steps:[
+        "Öffne <strong>Microsoft PowerPoint</strong>",
+        "<strong>Folie 1:</strong> Titel 'WM 2026' + dein Name (groß und zentriert)",
+        "<strong>Folie 2:</strong> 'Fakten zur WM 2026' – mindestens 3 Fakten die du heute recherchiert hast",
+        "<strong>Folie 3:</strong> 'Mein WM-Tipp' – Wer wird Weltmeister? Begründe es in 2 Sätzen",
+        "Wähle ein einheitliches Design (Reiter 'Design' oben)",
+        "Speichere als <strong>WM_Praesi_DeinVorname.pptx</strong>",
+        "Lade die Datei hier hoch",
+      ],
+      note:"3 Folien reichen – auf Einheitlichkeit achten!" },
+    accept:["pptx","ppt"], pts:25,
+    hint:"Design-Tab oben in PowerPoint → Thema auswählen → Textfelder anklicken und ausfüllen." },
+]},
+
+// ── 12 ── Internetrecherche (A)
+{ title:"Profi-Recherche im Internet", icon:"🔍", cat:"dgb", letter:"A", steps:[
+  { type:"mc",
+    q:"Du brauchst offizielle Informationen zur WM 2026.\nWelche Quelle ist am zuverlässigsten?",
+    opts:["wm2026-gerüchte.blogspot.com","fifa.com – die offizielle FIFA-Website","facebook.com/wmfans","irgendein YouTube-Video"],
+    correct:1, pts:10,
+    hint:"Offizielle Informationen gibt es immer bei der offiziellen Organisation – wer veranstaltet die WM?" },
+  { type:"text",
+    q:"🌐 Recherchiere: Wie heißt das Maskottchen der WM 2026 und was stellt es dar?\n(Suche: 'WM 2026 Maskottchen Name Tier')\n\nGib den Namen des Maskottchens ein:",
+    accept:["atletico","atlético","atl","clutch","zayn","topi","armadillo","agüero","aguero","tico","lica","pibe","armad"],
+    freetext:true,
+    pts:20,
+    search:"WM 2026 Maskottchen Name was ist es",
+    hint:"Schau auf Google-Bilder – der Name des Maskottchens steht direkt unter dem Bild." },
+  { type:"text",
+    q:"🌐 Recherchiere: Welche Suchmaschinen gibt es außer Google?\nNenne eine alternative Suchmaschine:\n(Suche: 'Alternativen zu Google Suchmaschine')",
+    accept:["bing","duckduckgo","yahoo","ecosia","startpage","qwant","brave","yandex"],
+    freetext:true, pts:20,
+    search:"Alternativen zu Google Suchmaschine Liste",
+    hint:"Es gibt viele – manche legen besonderen Wert auf Datenschutz!" },
+]},
+
+// ── 13 ── Dateiformate (R)
+{ title:"Dateiformate verstehen", icon:"💾", cat:"dgb", letter:"R", steps:[
+  { type:"mc",
+    q:"Der WM-Spielplan soll an alle Teams geschickt werden und darf nicht verändert werden.\nWelches Format wählst du?",
+    opts:[".docx – Word-Dokument",".pdf – PDF-Datei",".txt – reiner Text",".jpg – Bilddatei"],
+    correct:1, pts:15,
+    hint:"Dieses Format sieht auf jedem Gerät gleich aus und lässt sich nicht einfach verändern." },
+  { type:"cb",
+    q:"Welche Aussagen zu Dateiformaten sind RICHTIG?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:".docx → Word-Dokument zum Schreiben und Bearbeiten", ok:true},
+      {t:".jpg und .png → Bilddateien", ok:true},
+      {t:".pdf → lässt sich genauso leicht bearbeiten wie .docx", ok:false},
+      {t:".mp4 → Videodatei", ok:true},
+      {t:".pptx → PowerPoint-Präsentation", ok:true},
+    ], pts:15,
+    hint:"Eine Aussage ist falsch – lies sie genau durch und denk nach!" },
+  { type:"text",
+    q:"🌐 Recherchiere: Was bedeutet die Abkürzung 'PDF'?\n(Suche: 'PDF Abkürzung bedeutung')\n\nGib das erste Wort der Abkürzung ein:",
+    accept:["portable","portables"],
+    exactMatch:false, pts:20,
+    search:"PDF Abkürzung was bedeutet ausgeschrieben",
+    hint:"PDF steht für 3 englische Wörter – das erste beschreibt, dass man die Datei überall öffnen kann." },
+]},
+
+// ── 14 ── WM-Urkunde (T)
+{ title:"Meine WM-Urkunde", icon:"🏅", cat:"dgb", letter:"T", steps:[
+  { type:"mc",
+    q:"Du willst in Word eine Überschrift genau in der Mitte der Seite ausrichten (zentrieren).\nWie geht das?",
+    opts:["Text markieren → Zentrieren-Button (≡) in der Menüleiste klicken","Viele Leerzeichen vor den Text setzen","Die Schriftgröße verdoppeln","Fett und kursiv gleichzeitig aktivieren"],
+    correct:0, pts:10,
+    hint:"In Word gibt es einen speziellen Button zum Zentrieren – schau in der Menüleiste nach dem ≡-Symbol." },
+  { type:"cb",
+    q:"Eine Urkunde soll professionell aussehen. Was ist RICHTIG?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:"Überschrift 'URKUNDE' groß, fett und zentriert", ok:true},
+      {t:"Sehr viele verschiedene Schriftarten mischen", ok:false},
+      {t:"Name der Person klar lesbar in der Mitte", ok:true},
+      {t:"Datum am Ende einfügen", ok:true},
+      {t:"So bunt wie möglich gestalten", ok:false},
+    ], pts:15,
+    hint:"Weniger ist mehr – eine Urkunde soll würdevoll und klar aussehen." },
+  { type:"upload",
+    q:"Schreibe dir selbst eine WM-Urkunde in Word!",
+    task:{ title:"Urkunde in Microsoft Word",
+      steps:[
+        "Öffne ein neues <strong>Word-Dokument</strong>",
+        "Schreibe oben: <strong>URKUNDE</strong> – Schriftgröße 36, fett, zentriert",
+        "Darunter: <strong>Dein vollständiger Name</strong> – Schriftgröße 20, zentriert",
+        "Dann den Text: <em>hat die WM 2026 Digital-Rallye erfolgreich abgeschlossen!</em>",
+        "Ganz unten: Das heutige Datum",
+        "Speichere als <strong>Urkunde_DeinVorname.docx</strong>",
+        "Lade die Datei hier hoch",
+      ],
+      note:"Zentrieren: Text markieren → oben in der Menüleiste das ≡-Symbol (Mitte) anklicken." },
+    accept:["docx"], pts:25,
+    hint:"Zentrieren-Button in Word: in der Menüleiste bei den Absatz-Buttons (neben fett und kursiv)." },
+]},
+
+// ── 15 ── Großes Finale
+{ title:"Das große Finale!", icon:"🏆", cat:"wm", steps:[
+  { type:"cb",
+    q:"Was hast du heute in der Digital-Rallye gelernt?\n(Alles Richtige ankreuzen!)",
+    items:[
+      {t:"Gute Dateinamen: keine Leerzeichen, beschreibender Name", ok:true},
+      {t:"Im Internet darf man alles kostenlos herunterladen", ok:false},
+      {t:"Starke Passwörter: lang + Sonderzeichen + Groß/Klein + Zahlen", ok:true},
+      {t:"PDF ist gut wenn andere das Dokument nicht verändern sollen", ok:true},
+      {t:"Meine private Adresse kann ich überall im Internet posten", ok:false},
+      {t:"Fake News erkenne ich an fehlenden Quellen und reißerischen Titeln", ok:true},
+    ], pts:20,
+    hint:"4 der 6 Aussagen sind korrekt – lies jede einzeln durch." },
+  { type:"text",
+    q:"🌐 Letzte Recherche: Wer war der Torschützenkönig der WM 2022 in Katar?\n(Suche: 'WM 2022 Torschützenkönig')\n\nGib den Nachnamen ein:",
+    accept:["mbappe","mbappé"],
+    exactMatch:false, pts:15,
+    search:"WM 2022 Torschützenkönig Katar",
+    hint:"Er ist Franzose und eines der größten Fußball-Talente der Welt." },
+  { type:"text",
+    q:"🌐 Allerletzte Frage: Recherchiere den aktuellen FIFA-Weltranglisten-Ersten.\nWelches Land steht aktuell an Platz 1 der FIFA-Weltrangliste?\n(Suche: 'FIFA Weltrangliste aktuell Platz 1')",
+    accept:["argentinien","argentina","frankreich","france","belgien","belgium","spanien","spain","england","brasilien","brazil","portugal"],
+    freetext:true, pts:20,
+    search:"FIFA Weltrangliste aktuell 2024 Platz 1",
+    hint:"Die FIFA-Weltrangliste ändert sich regelmäßig – schau auf der offiziellen FIFA-Website nach." },
+]},
+
+]; // end STATIONS
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let playerName="", score=0, hintsUsed=0;
+let stationState=[], stationDone=[], curStation=0;
+let stepTimer=null;
+
+function initState(){
+  stationState=STATIONS.map(()=>({curStep:0,stepDone:{},stepLocked:false,upload:{}}));
+  stationDone=STATIONS.map(()=>false);
+  score=0; hintsUsed=0; curStation=0;
+}
+
+// ══════════════════════════════════════
+// CORE
+// ══════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+function startGame(){
+  playerName=(document.getElementById("pname").value||"").trim()||"Spieler";
+  initState(); showScreen("s-game");
+  buildLetterBoxes(); buildNavDots(); goToStation(0);
+}
+function buildLetterBoxes(){
+  const w=document.getElementById("lboxes"); w.innerHTML="";
+  SOLUTION.split("").forEach((c,i)=>{
+    const b=document.createElement("div"); b.className="lb empty"; b.id="lb"+i;
+    b.innerHTML=`<span class="lc">${c}</span><span class="li">${i+1}</span>`;
+    w.appendChild(b);
+  });
+}
+function revealLetter(si){
+  const pos=LETTER_ST.indexOf(si); if(pos<0)return;
+  const box=document.getElementById("lb"+pos);
+  if(box){box.classList.remove("empty");box.classList.add("lit");}
+}
+function buildNavDots(){
+  const w=document.getElementById("nav-dots"); w.innerHTML="";
+  STATIONS.forEach((_,i)=>{
+    const d=document.createElement("div"); d.className="ndot"; d.id="nd"+i;
+    d.textContent=i+1; d.title=STATIONS[i].title; d.onclick=()=>goToStation(i);
+    w.appendChild(d);
+  });
+  updateNavDots();
+}
+function updateNavDots(){
+  STATIONS.forEach((_,i)=>{
+    const d=document.getElementById("nd"+i); if(!d)return;
+    d.className="ndot"+(stationDone[i]?" done":"")+(i===curStation?" cur":"");
+  });
+}
+function updateTopBar(){
+  const dc=stationDone.filter(Boolean).length;
+  document.getElementById("pfill").style.width=Math.round(dc/STATIONS.length*100)+"%";
+  document.getElementById("plbl").textContent="Station "+(curStation+1)+" von "+STATIONS.length;
+  document.getElementById("done-lbl").textContent=dc+" von "+STATIONS.length+" erledigt";
+  document.getElementById("scorenum").textContent=score;
+}
+function goToStation(idx){
+  curStation=idx; updateNavDots(); updateTopBar(); renderStation();
+}
+
+// ══════════════════════════════════════
+// RENDER STATION
+// ══════════════════════════════════════
+function renderStation(){
+  const s=STATIONS[curStation];
+  const li=LETTER_ST.indexOf(curStation);
+  const lbadge=li>=0?`<span class="lw-badge">🔑 Buchstabe <strong>${SOLUTION[li]}</strong></span>`:"";
+  const bgMap={wm:"#fff3cd",dgb:gp()}; function gp(){return"#e6f7ec";}
+  document.getElementById("station-area").innerHTML=`<div class="sc" id="sc">
+    <div class="sc-head">
+      <div class="sc-icon" style="background:${bgMap[s.cat]||'#f0f0f0'}">${s.icon}</div>
+      <div class="sc-meta">
+        <div class="sc-num">Station ${curStation+1} von ${STATIONS.length}</div>
+        <div class="sc-title">${s.title}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">${lbadge}</div>
+    </div>
+    <div class="step-prog" id="step-prog"></div>
+    <div class="sb" id="sb"></div>
+  </div>`;
+  buildStepProg(); renderStep();
+}
+function buildStepProg(){
+  const s=STATIONS[curStation], st=stationState[curStation];
+  const w=document.getElementById("step-prog"); if(!w)return;
+  w.innerHTML=s.steps.map((_,i)=>`<div class="sp ${i<st.curStep?"done":i===st.curStep?"cur":""}" id="sp${i}"></div>`).join("");
+}
+function updateStepProg(){
+  const s=STATIONS[curStation], st=stationState[curStation];
+  s.steps.forEach((_,i)=>{const d=document.getElementById("sp"+i);if(d)d.className="sp "+(i<st.curStep?"done":i===st.curStep?"cur":"");});
+}
+
+// ══════════════════════════════════════
+// RENDER STEP
+// ══════════════════════════════════════
+function renderStep(){
+  const s=STATIONS[curStation], st=stationState[curStation];
+  st.stepLocked=false;
+  if(st.curStep>=s.steps.length){completeStation();return;}
+  updateStepProg();
+  const step=s.steps[st.curStep];
+  const sb=document.getElementById("sb"); if(!sb)return;
+  let html=`<div class="step-num">Aufgabe ${st.curStep+1} von ${s.steps.length}</div>`;
+  html+=`<div class="step-q">${step.q.replace(/\n/g,"<br>")}</div>`;
+  if(step.search){
+    html+=`<div class="search-box">
+      <div class="sb-title">🌐 Google-Suche für diese Aufgabe</div>
+      <p>Öffne einen neuen Tab und suche:<br><strong>${step.search}</strong></p>
+      <div class="sb-hint">Tipp: Rechtsklick auf den Suchbegriff → "In neuem Tab öffnen" geht schneller!</div>
+    </div>`;
+  }
+  if(step.task) html+=`<div class="task-box"><div class="task-title">💻 ${step.task.title}</div><ol>${step.task.steps.map(x=>`<li>${x}</li>`).join("")}</ol>${step.task.note?`<div class="task-note">💡 ${step.task.note}</div>`:""}</div>`;
+  html+=`<div class="hint-box" id="hbox">${step.hint}</div>`;
+  if(step.type==="mc")       html+=buildMC(step);
+  else if(step.type==="cb")  html+=buildCB(step);
+  else if(step.type==="text")html+=buildText();
+  else if(step.type==="upload") html+=buildUpload(step);
+  html+=`<div class="fb" id="fb"></div>`;
+  html+=`<div class="step-actions"><button class="btn-skip" onclick="showHint()">💡 Tipp</button><button class="btn-skip" onclick="skipStep()">⏭ Überspringen</button></div>`;
+  sb.innerHTML=html;
+  const inp=document.getElementById("txt-inp");
+  if(inp) setTimeout(()=>inp.focus(),80);
+}
+
+// ══════════════════════════════════════
+// MC
+// ══════════════════════════════════════
+function buildMC(step){
+  return`<div class="mc-grid">${step.opts.map((o,i)=>`<button class="mc-opt" id="mc${i}" onclick="checkMC(${i})">${o}</button>`).join("")}</div>`;
+}
+function checkMC(chosen){
+  const st=stationState[curStation]; if(st.stepLocked)return;
+  const step=STATIONS[curStation].steps[st.curStep];
+  document.querySelectorAll(".mc-opt").forEach(b=>b.disabled=true);
+  const ok=chosen===step.correct;
+  document.getElementById("mc"+chosen).classList.add(ok?"mc-ok":"mc-err");
+  if(!ok) document.getElementById("mc"+step.correct).classList.add("mc-ok");
+  finishStep(ok,step.pts);
+}
+
+// ══════════════════════════════════════
+// CB
+// ══════════════════════════════════════
+function buildCB(step){
+  const rows=step.items.map((it,i)=>`<label class="cb-row" id="cbr${i}"><input type="checkbox" id="cb${i}"/><span>${it.t}</span></label>`).join("");
+  return`<div class="cb-list">${rows}</div><button class="btn btn-g btn-sm" onclick="checkCB()">Antwort prüfen →</button>`;
+}
+function checkCB(){
+  const st=stationState[curStation]; if(st.stepLocked)return;
+  const step=STATIONS[curStation].steps[st.curStep];
+  let allOk=true;
+  step.items.forEach((it,i)=>{
+    const cb=document.getElementById("cb"+i), row=document.getElementById("cbr"+i);
+    if(!cb||!row)return; cb.disabled=true;
+    if(cb.checked===it.ok) row.classList.add("cb-ok");
+    else{row.classList.add("cb-err"); allOk=false;}
+  });
+  finishStep(allOk,step.pts);
+}
+
+// ══════════════════════════════════════
+// TEXT
+// ══════════════════════════════════════
+function buildText(){
+  return`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <input type="text" id="txt-inp" placeholder="Deine Antwort …" autocomplete="off" onkeydown="if(event.key==='Enter')checkText()" style="flex:1;min-width:160px"/>
+    <button class="btn btn-g btn-sm" onclick="checkText()">Prüfen →</button>
+  </div>`;
+}
+function checkText(){
+  const st=stationState[curStation]; if(st.stepLocked)return;
+  const step=STATIONS[curStation].steps[st.curStep];
+  const inp=document.getElementById("txt-inp"); if(!inp)return;
+  const val=inp.value.trim().toLowerCase(); if(!val){showFb(false,"Bitte erst etwas eingeben!");return;}
+  let ok=false;
+  if(step.exactMatch) ok=step.accept.some(a=>val===a.toLowerCase());
+  else ok=step.accept.some(a=>val.includes(a.toLowerCase()));
+  if(ok){
+    inp.classList.add("ok"); finishStep(true,step.pts);
+  } else {
+    inp.classList.add("err");
+    showFb(false,"Noch nicht ganz – schau nochmal nach oder nutze den Tipp!");
+    setTimeout(()=>{inp.classList.remove("err");inp.value="";inp.focus();},1500);
+  }
+}
+
+// ══════════════════════════════════════
+// UPLOAD
+// ══════════════════════════════════════
+function buildUpload(step){
+  const fmts=step.accept; 
+  const isPptx=fmts.some(f=>f==="pptx"||f==="ppt");
+  const isDocx=fmts.some(f=>f==="docx"||f==="doc");
+  const fmtLabel=isPptx?"PowerPoint (.pptx)":isDocx?"Word-Dokument (.docx)":"Datei";
+  const acceptAttr=isPptx?"accept='.pptx,.ppt'":isDocx?"accept='.docx,.doc'":"";
+  return`<div class="upload-warn">⚠️ Dateiname muss deinen Vornamen enthalten! Z.B.: Datei_${playerName}.${isPptx?"pptx":"docx"}</div>
+  <div class="upload-area">
+    <input type="file" ${acceptAttr} onchange="handleUpload(this)" id="file-inp"/>
+    <div class="ua-icon">📎</div>
+    <div class="ua-text">Klicke hier um die Datei auszuwählen</div>
+    <div class="ua-sub">${fmtLabel}</div>
+  </div>
+  <div class="confirm-wrap" id="confirm-wrap">
+    <div style="font-weight:800;font-size:.88rem;margin-bottom:7px">Ist das die richtige Datei?</div>
+    <div class="confirm-preview" id="confirm-preview"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-g btn-sm" onclick="confirmUpload()">✅ Ja, das ist richtig</button>
+      <button class="btn btn-sm" style="background:#eee;color:#555;border:1px solid #ccc" onclick="rejectUpload()">❌ Andere Datei wählen</button>
+    </div>
+  </div>`;
+}
+function handleUpload(inp){
+  const file=inp.files[0]; if(!file)return;
+  const st=stationState[curStation];
+  const step=STATIONS[curStation].steps[st.curStep];
+  const fmts=step.accept; const name=file.name.toLowerCase();
+  const firstName=playerName.toLowerCase().trim();
+  const isPptx=fmts.some(f=>f==="pptx"||f==="ppt");
+  const isDocx=fmts.some(f=>f==="docx"||f==="doc");
+  const fmtOk=isPptx?/\.(pptx|ppt)$/i.test(name):isDocx?/\.(docx|doc)$/i.test(name):true;
+  const nameOk=firstName.length<2||name.includes(firstName)||(firstName.length>=3&&name.includes(firstName.substring(0,3)));
+  const fb=document.getElementById("fb");
+  if(!fmtOk){if(fb){fb.className="fb show err";fb.innerHTML="❌ Falsches Format! Bitte "+(isPptx?".pptx":".docx")+"-Datei hochladen.";}return;}
+  if(!nameOk){if(fb){fb.className="fb show err";fb.innerHTML="❌ Dateiname muss deinen Vornamen ("+playerName+") enthalten!";}return;}
+  if(fb) fb.className="fb";
+  st.upload[st.curStep]={file,valid:true};
+  const wrap=document.getElementById("confirm-wrap"), prev=document.getElementById("confirm-preview");
+  if(wrap) wrap.classList.add("show");
+  if(prev) prev.innerHTML=`<div style="font-size:1.5rem;margin-bottom:4px">📄</div><div style="font-weight:700">${file.name}</div><div style="font-size:.75rem;color:#888">${Math.round(file.size/1024)||"<1"} KB</div>`;
+}
+function confirmUpload(){
+  const st=stationState[curStation]; if(st.stepLocked)return;
+  const step=STATIONS[curStation].steps[st.curStep];
+  const up=st.upload[st.curStep];
+  if(!up||!up.valid){showFb(false,"Bitte erst eine Datei auswählen!");return;}
+  finishStep(true,step.pts);
+}
+function rejectUpload(){
+  const st=stationState[curStation]; st.upload[st.curStep]=null;
+  const wrap=document.getElementById("confirm-wrap"); if(wrap) wrap.classList.remove("show");
+  const inp=document.getElementById("file-inp"); if(inp) inp.value="";
+  const fb=document.getElementById("fb"); if(fb){fb.className="fb show err";fb.innerHTML="Wähle eine neue Datei aus!";}
+}
+
+// ══════════════════════════════════════
+// FINISH / SKIP / HINT
+// ══════════════════════════════════════
+function finishStep(ok,pts){
+  const st=stationState[curStation]; if(st.stepLocked)return;
+  st.stepLocked=true; st.stepDone[st.curStep]=true;
+  if(stepTimer){clearTimeout(stepTimer);stepTimer=null;}
+  const hintUsed=document.getElementById("hbox")&&document.getElementById("hbox").classList.contains("show");
+  const awarded=ok?(hintUsed?Math.round(pts*.6):pts):0;
+  if(ok) score+=awarded;
+  document.getElementById("scorenum").textContent=score;
+  showFb(ok,ok?`✅ Richtig! +${awarded} Punkte`:`❌ Nicht ganz richtig – die korrekte Antwort siehst du oben.`);
+  const actions=document.querySelector(".step-actions"); if(actions) actions.style.display="none";
+  stepTimer=setTimeout(()=>{
+    st.stepLocked=false; st.curStep++;
+    if(st.curStep>=STATIONS[curStation].steps.length) completeStation();
+    else renderStep();
+  },ok?1800:3000);
+}
+function skipStep(){
+  const st=stationState[curStation]; if(st.stepLocked)return;
+  st.stepLocked=true; st.stepDone[st.curStep]=true;
+  if(stepTimer){clearTimeout(stepTimer);stepTimer=null;}
+  const actions=document.querySelector(".step-actions"); if(actions) actions.style.display="none";
+  showFb(false,"⏭ Übersprungen – keine Punkte für diese Aufgabe.");
+  stepTimer=setTimeout(()=>{
+    st.stepLocked=false; st.curStep++;
+    if(st.curStep>=STATIONS[curStation].steps.length) completeStation();
+    else renderStep();
+  },900);
+}
+function showHint(){
+  const box=document.getElementById("hbox"); if(box) box.classList.add("show");
+  hintsUsed++;
+  const actions=document.querySelector(".step-actions");
+  if(actions){const btns=actions.querySelectorAll(".btn-skip");if(btns[0])btns[0].style.display="none";}
+}
+function showFb(ok,msg){
+  const fb=document.getElementById("fb"); if(!fb)return;
+  fb.className="fb show "+(ok?"ok":"err"); fb.innerHTML=msg;
+}
+
+// ══════════════════════════════════════
+// COMPLETE
+// ══════════════════════════════════════
+function completeStation(){
+  stationDone[curStation]=true; revealLetter(curStation);
+  updateNavDots(); updateTopBar();
+  const allDone=stationDone.every(Boolean);
+  const next=stationDone.findIndex((d,i)=>!d&&i>curStation);
+  const fallback=stationDone.findIndex(d=>!d);
+  const nextIdx=next>=0?next:(fallback>=0?fallback:0);
+  const li=LETTER_ST.indexOf(curStation);
+  document.getElementById("station-area").innerHTML=`<div class="complete-card">
+    <div style="font-size:3rem;margin-bottom:.5rem">🎉</div>
+    <h2 style="color:var(--g);font-size:2rem">Station ${curStation+1} geschafft!</h2>
+    ${li>=0?`<div style="background:var(--goldp);border:2px solid var(--goldl);border-radius:8px;padding:.75rem 1rem;margin:1rem auto;display:inline-block;font-weight:800;color:var(--gold)">🔑 Buchstabe <strong style="color:var(--g);font-size:1.5rem">${SOLUTION[li]}</strong> – schreib ihn auf!</div>`:""}
+    ${allDone
+      ?`<p style="color:var(--muted);font-size:.9rem;margin:.5rem 0 1rem">Alle Stationen erledigt!</p><button class="btn btn-g" onclick="showWin()">🏆 Zum Ergebnis!</button>`
+      :`<p style="color:var(--muted);font-size:.9rem;margin:.5rem 0 1rem">Weiter zur nächsten Station!</p><button class="btn btn-g" onclick="goToStation(${nextIdx})">Weiter zu Station ${nextIdx+1} →</button>`}
+    <div style="margin-top:.75rem"><button class="btn-skip" onclick="goToStation(${curStation})">Nochmal ansehen</button></div>
+  </div>`;
+}
+
+// ══════════════════════════════════════
+// WIN
+// ══════════════════════════════════════
+function showWin(){
+  showScreen("s-win");
+  document.getElementById("wname").textContent=playerName+" – super gemacht!";
+  document.getElementById("solword").textContent=SOLUTION;
+  document.getElementById("wst").textContent=stationDone.filter(Boolean).length;
+  document.getElementById("wsp").textContent=score;
+  document.getElementById("wsh").textContent=hintsUsed;
+}
+function restartGame(){showScreen("s-intro");}
+</script>
+</body>
+</html>
